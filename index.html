@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="description" content="2026年大晦日。除夜の鐘を108打、煩悩を晴らして一騎当千！ 五幕の江戸を駆け抜ける和風ドット絵アクション。" />
+  <meta name="theme-color" content="#301a29" />
+  <meta property="og:title" content="わちゃわちゃ大江戸一揆サバイバー！" />
+  <meta property="og:description" content="一晩で何年分、煩悩を払える？　2026年の大晦日。鐘を108打して一騎当千、札でもう108打！" />
+  <meta property="og:type" content="website" />
+  <title>わちゃわちゃ大江戸一揆サバイバー！〜除夜の鐘・煩悩退散ノ陣〜</title>
+  
+<script type="module" nonce="A/Z4NMZfHpSc/Jjhf7WUeA==">
+import init, * as bindings from './oedo-ikki-survivor-a92439d34aa501c.js';
+
+async function oedoGameModule(url) {
+  if (!globalThis.DecompressionStream || !WebAssembly.compileStreaming) return url;
+  const progress = document.getElementById('loading-status');
+  try {
+    const response = await fetch(url + '.bin');
+    if (!response.ok || !response.body) return url;
+    let current = 0;
+    let previous = -1;
+    const meter = new TransformStream({
+      transform(bytes, ctrl) {
+        current += bytes.byteLength;
+        const pct = Math.min(100, Math.floor(current * 100 / 6222131));
+        if (pct !== previous && !document.getElementById('loading-error').textContent) {
+          progress.textContent = pct === 100 ? '江戸の町を準備中…' : '江戸の町を読み込み中… ' + pct + '％';
+          previous = pct;
+        }
+        ctrl.enqueue(bytes);
+      }
+    });
+    const wasm = response.body.pipeThrough(meter).pipeThrough(new DecompressionStream('gzip'));
+    return await WebAssembly.compileStreaming(new Response(wasm, {headers:{'Content-Type':'application/wasm'}}));
+  } catch {
+    // A truncated transfer, non-Wasm error page, or unsupported decompressor
+    // can safely retry here. The module hasn't been instantiated yet.
+    if (!document.getElementById('loading-error').textContent) progress.textContent = '通常版で江戸の町を読み込み中…';
+    return url;
+  }
+}
+const wasm = await init({ module_or_path: await oedoGameModule('./oedo-ikki-survivor-a92439d34aa501c_bg.wasm') });
+
+
+window.wasmBindings = bindings;
+
+
+dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
+
+</script>
+  
+  
+  <link id="app-icon" rel="icon" href="data:," />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #301a29;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "Hiragino Maru Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    #loading {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(11px, 2.4vh, 25px);
+      background:
+        radial-gradient(ellipse at 50% 82%, #86425455, transparent 55%),
+        linear-gradient(#101731 0%, #352544 57%, #a25050 100%);
+      color: #f4e6c8;
+      z-index: 20;
+      padding: 24px;
+      transition: opacity 0.4s ease;
+    }
+    #loading.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    #loading.hidden * { animation-play-state: paused; }
+    #loading .snow {
+      position:absolute;
+      pointer-events:none;
+      z-index:-2;
+      inset:0;
+      opacity:0.64;
+      background-image:
+        radial-gradient(#fff0d8 1px,transparent 1.6px),
+        radial-gradient(#ffe1ba 1px,transparent 1.25px),
+        radial-gradient(#fff9eb 0.75px,transparent 1px);
+      background-size: 157px 89px, 173px 171px, 119px 137px;
+      mask-image:radial-gradient(ellipse at center,transparent 11%,#000 78%);
+      animation:flurries 14s linear infinite;
+    }
+    @keyframes flurries {
+      from {background-position:0 0, 24px 12px, 57px 71px;}
+      to {background-position:0 178px, 24px 183px, 57px 208px;}
+    }
+    .eve {
+      width:100%; height:clamp(70px,20vh,270px);
+      position:absolute; left:0; bottom:0;
+      pointer-events:none;
+      z-index:-1;
+    }
+    .badge {
+      color:#fff3cf;
+      font-size:clamp(15px,2vmin,20px);
+      letter-spacing:0.25em;
+      font-weight:700;
+      text-shadow:0 2px #421b2a;
+    }
+    .badge::before, .badge::after {
+      display:inline-block;
+      content:"";
+      background:#ffe685;
+      height:5px; width:5px;
+      box-shadow:5px 0 #eb625e, -5px 0 #eb625e,0 -5px #ff8992, 0 5px #ff8992;
+      margin:0 18px 3px;
+    }
+    #loading-spinner {
+      height:clamp(58px,14vmin,96px);
+      width:clamp(73px,17.5vmin,120px);
+      filter:drop-shadow(0 4px #702238);
+      transform-origin:50% 14%;
+      animation:temple 1.9s infinite ease-in-out;
+    }
+    @keyframes temple {
+      0%,100% { transform:rotate(-12deg); }
+      50% { transform:rotate(12deg); }
+    }
+    #loading h1 {
+      font-size:clamp(22px, min(6.35vw, 5.25vh), 49px);
+      color: #ffdd75;
+      font-weight:900;
+      text-shadow: 0 3px #992e32, 2px 5px #321427;
+      text-align: center;
+      line-height: 1.28;
+      word-break:keep-all;
+    }
+    #loading h1 small {
+      display:block;
+      letter-spacing:0.2em;
+      font-size:0.5em;
+      color: #ffba5b;
+    }
+    #loading h1 span {
+      display:block;
+      margin: 10px auto 0;
+      background: #b93838;
+      width:fit-content;
+      border:2px solid #ffcc7a;
+      border-radius:7px;
+      box-shadow:0 3px #68182b;
+      text-shadow:none;
+      font-size:0.56em;
+      line-height:1.6;
+      padding:0 0.8em;
+      color:#fff7db;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #loading .snow, #loading-spinner {animation:none;}
+    }
+    #loading-status {
+      font-size:clamp(14px,2.05vmin,18px);
+      color: #fff1d0;
+      font-weight: 700;
+      text-align: center;
+    }
+    .progress-wrap {
+      width: min(380px, 82vw);
+      height: 12px;
+      background: rgba(10, 14, 24, 0.85);
+      border: 1.5px solid rgba(246, 201, 69, 0.55);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    #progress-bar {
+      width: 18%;
+      height: 100%;
+      background: linear-gradient(90deg, #f6c945, #ff9944, #ee7d6d);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+    #loading-note {
+      max-width: 560px;
+      font-size: 0.84rem;
+      line-height: 1.65;
+      color: #fff2cd;
+      text-shadow: 0 1px 2px #481629;
+      text-align: center;
+    }
+    #loading-error {
+      display: none;
+      max-width: 600px;
+      padding: 14px 18px;
+      border-radius: 12px;
+      background: rgba(92, 22, 28, 0.92);
+      border: 2px solid #ff7676;
+      color: #fff0f0;
+      font-size: 0.88rem;
+      line-height: 1.65;
+      text-align: left;
+    }
+    #loading-error code {
+      display: inline-block;
+      background: rgba(0, 0, 0, 0.45);
+      padding: 2px 6px;
+      border-radius: 4px;
+      color: #ffe285;
+      font-family: monospace;
+    }
+    #stage {
+      position: relative;
+      flex: none;
+      width: min(100vw, 205vh);
+      height: min(100vh, 62.5vw);
+      width: min(100vw, 205dvh);
+      height: min(100dvh, 62.5vw);
+      min-width: 1px;
+      min-height: 1px;
+      overflow: hidden;
+    }
+    #bevy-canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+      touch-action: none;
+      image-rendering: pixelated;
+      outline: none;
+    }
+    #loading:has(#retry:not([hidden])) h1, #loading:has(#retry:not([hidden])) #loading-note {
+      display:none;
+    }
+    #loading-error {
+      white-space: pre-line;
+      overflow-wrap: anywhere;
+      max-height: 42vh;
+      overflow: auto;
+    }
+    #retry {
+      background: #ad2d21;
+      color: #fff6da;
+      font: inherit;
+      font-weight: bold;
+      border: 2px solid #eec66c;
+      padding: 8px 20px;
+      cursor: pointer;
+    }
+    @media (max-height: 500px) {
+      #loading { gap: 8px; padding: 8px; }
+      #loading-note, .badge { display: none; }
+      #loading-spinner {height:44px;width:55px;}
+      #loading h1 { font-size:min(5.9vh,25px); }
+      #loading h1 span {margin-top:6px;}
+      .eve {height:15vh;}
+    }
+  </style>
+  <style nonce="cTbaiZCcPZbDlYbaD4s5UQ==">#stage { isolation: isolate; }
+#pad, #strike, #share-bar { display: none; position: absolute; z-index: 3; }
+#pad, #strike {
+  bottom: max(3%, env(safe-area-inset-bottom, 0px));
+  touch-action: none;
+  -webkit-touch-callout: none;
+  border-radius: 50%;
+  aspect-ratio: 1;
+}
+body[data-scene="playing"] #strike,
+body.touch[data-scene="playing"] #pad {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+#strike {
+  cursor: pointer;
+  color: #fff4c4;
+  font: 900 clamp(12px, 2.2vmin, 22px)/1.2 "Yu Gothic", "Hiragino Sans", sans-serif;
+  flex-direction: column;
+  right: max(2.5%, env(safe-area-inset-right, 0px));
+  background: radial-gradient(ellipse at 45% 24%,#ff8751 0,#e65039 48%,#b52c39 55%,#9c2434 84%);
+  width: clamp(82px, 15vmin, 148px);
+  border: 3px solid #ffce68;
+  box-shadow: 0 0 0 3px #4b2637, inset 0 0 0 3px #a03732, inset 0 7px 0 #ffbd7199,0 6px 0 #5c2937;
+  text-shadow: 0 2px #721622;
+  -webkit-tap-highlight-color: transparent;
+}
+#strike > * { pointer-events:none; }
+#bell-pixels {
+  width:72%; height:auto; flex:none; margin:-4% 0 -2%;
+  image-rendering:pixelated; transform-origin:50% 68%;
+}
+#strike-echo {
+  position:absolute; inset:-3px; border:4px solid #ffed95; border-radius:50%;
+  box-shadow: 0 0 0 2px #b64729, inset 0 0 0 2px #fff8da;
+  opacity:0; pointer-events:none;
+}
+#strike span { z-index:1; }
+#strike.pressed {
+  background: #dc761c;
+  box-shadow: 0 0 0 3px #441321, inset 0 0 0 3px #fcb734, 0 0 28px #ffdd3c;
+  transform: translateY(3px) scale(.94);
+}
+#strike .finger, .touch #strike .keyboard { display:none; }
+.touch #strike .finger { display: block; }
+.touch #strike {
+  width: clamp(78px, 21vmin, 132px);
+  font-size: clamp(14px,3.7vmin,20px);
+}
+#pad {
+  left: max(3.25%, env(safe-area-inset-left, 0px));
+  width: clamp(102px, 29vmin, 164px);
+  border: 2px solid #fff0bd98;
+  background: radial-gradient(circle,#60303b66 40%, #5322359a 44%, #451a2da6 53%,#592736c4 67%,#b77547c9 69%);
+  box-shadow: 0 0 0 2px #14182770, inset 0 0 0 3px #1213248a;
+}
+#pad::before, #pad::after {
+  content: ""; position: absolute; inset: 4%;
+  background: #fff2cbaf;
+  clip-path: polygon(50% 0, 58% 9%, 42% 9%, 50% 0, 50% 100%,42% 91%,58% 91%,50% 100%);
+}
+#pad::after { transform: rotate(90deg); }
+#stick {
+  width: 44%; aspect-ratio: 1;
+  background: #ffd679d9; border: 3px solid #fff2c3;
+  border-radius: 50%; box-shadow: 0 3px #1a183a, inset 0 -5px #d58538;
+}
+#pad.active { border-color: #fff8df; }
+body[data-scene="result"] #share-bar {
+  display: flex;
+  left: 0; right: 0; bottom: max(2%, env(safe-area-inset-bottom, 0px));
+  align-items: center; justify-content: center;
+  gap: clamp(5px,1vw,18px);
+}
+#share-bar button {
+  cursor:pointer;
+  font-family: inherit;
+  font-size: clamp(13px,2.35vmin,22px);
+  font-weight: 800;
+  padding: clamp(8px,1.25vmin,14px) clamp(10px,1.7vw,26px);
+  border-radius: 60px; border: 2px solid #ffce7d;
+  color: #fff4cd; background: linear-gradient(#408182,#21565d);
+  box-shadow: 0 3px #0a1023;
+  touch-action: manipulation;
+}
+#share-bar #share { background: linear-gradient(#ef6a48,#b82c39); }
+#share-bar button:hover { filter: brightness(1.15); }
+#share-status {
+  position:absolute; bottom: calc(100% + 4px); font-size: clamp(11px,2.1vmin,19px);
+  color: #ffd268; text-shadow: 0 2px #181125;
+}
+#manual-panel:not([hidden]) {
+  display:grid; grid-template-columns:1fr auto; align-items:center; gap:8px;
+  position:absolute; bottom:calc(100% + 12px); width:min(430px,94%);
+  padding:10px; border:3px double #f3b76e; border-radius:17px;
+  color:#fff0c4; background:#552943; box-shadow:0 4px 12px #26142799;
+  font-size:clamp(14px,3.8vw,17px); font-weight:800;
+}
+#manual-panel label { text-align:center; }
+#manual-panel #manual-close { min-height:40px; padding:5px 16px; font-size:14px; }
+#manual-copy {
+  grid-column:1 / -1; width:100%; height:clamp(86px,29vh,190px); padding:9px;
+  border:2px solid #ffc77c; border-radius:8px; resize:none; background:#fff7dc;
+  color:#452636; font-family:inherit; font-size:16px; line-height:1.35;
+  user-select:text; -webkit-user-select:text; touch-action:pan-y;
+}
+@media (max-aspect-ratio: 5/4) {
+  #stage { height:100vh; height:100dvh; width:100vw; }
+  #strike, #pad { bottom:max(5%,env(safe-area-inset-bottom,0px)); }
+  .touch #strike { width:clamp(88px,24vmin,156px); right:6%; }
+  #pad { width:clamp(115px,34vmin,180px); left:6%; }
+  #share-bar button { min-height:44px; }
+}
+
+#ticket { display:none; }
+body[data-scene="playing"] #ticket:not([hidden]) {
+  position:absolute; z-index:4; display:block;
+  right:max(2%,env(safe-area-inset-right,0px));
+  bottom:calc(5% + clamp(82px, 15vmin, 148px));
+  border: 3px double #6a2633; background:linear-gradient(#fff1be,#efb96c);
+  color:#802539; font-weight:900; font-size:clamp(14px,2.3vmin,21px);
+  padding: 8px 10px; box-shadow:0 3px #1f1833; cursor:pointer;
+  border-radius:50px; touch-action:manipulation;
+}
+body.touch[data-scene="playing"] #ticket:not([hidden]) {
+  bottom:calc(7% + clamp(88px,24vmin,156px));
+  min-height:44px;
+}
+
+@media (max-height: 470px) {
+  #share-bar button { padding: 5px 10px; font-size: 13px; }
+  #share-status { bottom: calc(100% + 2px); }
+  body.touch[data-scene="playing"] #ticket:not([hidden]) { bottom:calc(5% + clamp(78px,21vmin,132px)); min-height:40px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  #strike.pressed { transform:none; }
+}
+</style>
+<link rel="modulepreload" href="./oedo-ikki-survivor-a92439d34aa501c.js" crossorigin=anonymous integrity="sha384-z/CZ5zUqvp5v4/6+1AfBjV2ZOZWfWGWvR0GBrjy/SHXRDwT30yJ1NoVU3tXz79e5"></head>
+<body>
+  <div id="loading" role="status" aria-live="polite">
+    <div class="snow" aria-hidden="true"></div>
+    <svg class="eve" aria-hidden="true" shape-rendering="crispEdges">
+      <defs>
+        <pattern id="town" width="280" height="1000" patternUnits="userSpaceOnUse" x="0" y="100%" patternTransform="translate(0 -120)">
+          <path fill="#482c48" d="M0 63h20v-8h8v-5h15v-16h3v16h15v6h9v22h28v-12h9v-9h22V44h7v-7h6v-8h4V12h3v17h6v8h6v7h6v21h25v-7h8V38h3v20h28v9h12v-9h14v-5h23v67H0Z"/>
+          <path fill="#1d1b36" d="M0 78h26v7h12v-7h11v-8h18v-6h53v6h14v8h14v8h31v-9h16v-8h21v-6h31v7h12v9h21v41H0Z"/>
+          <path fill="#976074" d="M35 80h14v-5h78v5h14v3H35zm148-1h19v-5h52v5h9v3h-80z"/>
+          <path fill="#ffb36c" d="M8 94h5v8H8zm14 0h5v8h-5zm39-7h8v10h-8zm12 0h8v10h-8zm29 0h9v10h-9zm43 9h7v8h-7zm30 0h8v8h-8zm29-9h7v11h-7zm10 0h7v11h-7zm22 0h7v11h-7zm30 7h6v8h-6z"/>
+          <path fill="#11172a" d="M0 109h36v-4h55v5h21v-6h38v5h37v-6h29v9h36v-6h28v14H0Z"/>
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#town)"/>
+    </svg>
+    <div class="badge">二〇二六　大晦日</div>
+    <svg id="loading-spinner" viewBox="0 0 30 24" aria-hidden="true" shape-rendering="crispEdges">
+        <path fill="#331d29" d="M12 1h6v3h4v3h2v10h2v5h-8v2h-6v-2H4v-5h2V7h2V4h4Z"/>
+        <path fill="#e68e36" d="M13 2h4v3h4v2h2v11h2v3H5v-3h2V7h2V5h4Z"/>
+        <path fill="#ffdb68" d="M9 7h11v10H9zm-4 12h19v1H5zm8 3h4v1h-4z"/>
+        <path fill="#fff7c8" d="M10 8h2v7h-2zm3-2h6v1h-6zM0 9h2v4H0zm28 0h2v4h-2zM2 5h2v3H2zm24 0h2v3h-2Z"/>
+        <path fill="#743427" d="M7 16h16v1H7Z"/>
+        <path fill="#c43a36" d="M14 9h2v2h2v2h-2v2h-2v-2h-2v-2h2Z"/>
+        <path fill="#ffedcb" d="M14 11h2v2h-2Z"/>
+      </svg>
+    <h1><small>わちゃわちゃ</small>大江戸一揆サバイバー！<span>除夜の鐘・煩悩退散ノ陣</span></h1>
+    <p id="loading-status">江戸の町を準備中…</p>
+    <div class="progress-wrap"><div id="progress-bar"></div></div>
+    <p id="loading-note">鐘を長押しで連打！　百八打で一騎当千</p>
+    <div id="loading-error" role="alert"></div>
+    <button id="retry" hidden>再読み込み</button>
+  </div>
+  <main id="stage">
+    <canvas id="bevy-canvas" tabindex="0" aria-label="大江戸一揆サバイバー"></canvas>
+    <div id="pad" aria-label="移動スティック"><div id="stick"></div></div>
+    <button id="strike" type="button" aria-label="除夜の鐘を鳴らす">
+      <i id="strike-echo" aria-hidden="true"></i>
+      <canvas id="bell-pixels" width="49" height="43" aria-hidden="true"></canvas>
+      <span class="keyboard">鐘 [Space]</span><span class="finger">鐘 連打</span>
+    </button>
+    <button id="ticket" hidden></button>
+    <div id="share-bar">
+      <button id="share" type="button">SNS共有</button>
+      <button id="copy" type="button">投稿文コピー</button>
+      <button id="save" type="button">画像を保存</button>
+      <p id="share-status" role="status"></p>
+      <div id="manual-panel" role="group" aria-label="投稿文を手動でコピー" hidden>
+        <label for="manual-copy">投稿文を長押しでコピー</label>
+        <button id="manual-close" type="button">閉じる</button>
+        <textarea id="manual-copy" readonly aria-label="コピー用の投稿文"></textarea>
+      </div>
+    </div>
+  </main>
+  <script nonce="V+nqyJgy+mXOY3/RR50F6g==">// Web-only affordances. Never transmit a result without a click in the share bar.
+(() => {
+  // Create the single shared audio context synchronously inside the browser's
+  // user gesture, including iOS Safari where an animation frame can be too late.
+  let audioCtx;
+  function activateSound() {
+    try {
+      const Context = window.AudioContext || window.webkitAudioContext;
+      if (!Context) return;
+      audioCtx ||= new Context();
+      if (audioCtx.state !== "running") audioCtx.resume().catch(() => {});
+    } catch { /* Sound is optional. Keep playing if Web Audio is unavailable. */ }
+  }
+  window.oedoAudio = () => audioCtx;
+  for (const type of ["keydown", "pointerdown", "touchend"]) {
+    window.addEventListener(type, activateSound, {capture:true, passive:true});
+  }
+  const body = document.body;
+  const stage = document.getElementById("stage");
+  const pad = document.getElementById("pad");
+  const stick = document.getElementById("stick");
+  const strike = document.getElementById("strike");
+  // Draw the same original animation as the in-game bell. Never use an
+  // independent repeating CSS timer: taps, held beats, keys, echoes and the
+  // accelerated temple beat all get the exact stroke that produced the sound.
+  const bell = document.getElementById("bell-pixels");
+  const rim = document.getElementById("strike-echo");
+  const paint = bell.getContext("2d");
+  const frames = [];
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  let cel = -1, lastBeat = 0, echo, squeeze;
+  window.oedoBellArt = (index, rgba, w, h) => {
+    if (index === 0) { bell.width=w; bell.height=h; }
+    frames[index] = new ImageData(new Uint8ClampedArray(rgba), w, h);
+    if (index === 0) { paint.putImageData(frames[0],0,0); cel = 0; }
+  };
+  function impact(great) {
+    echo?.cancel();
+    if (!rim.animate) return;
+    echo = rim.animate([
+      {opacity:0.95,transform:"scale(.92)"},
+      {opacity:0.78,transform:"scale(1.12)",offset:.24},
+      {opacity:0,transform:reduce.matches?"scale(1.13)":great?"scale(1.8)":"scale(1.46)"}
+    ],{duration:great?510:335, easing:"ease-out"});
+  }
+  window.oedoBellPose = (frame, beat, great) => {
+    if (beat !== lastBeat) {
+      if (beat > lastBeat && frame !== 0) impact(great);
+      lastBeat=beat;
+    }
+    const pose = reduce.matches ? (frame && frame<5 ? 1 : 0) : frame;
+    if (cel === pose || !frames[pose]) return;
+    paint.putImageData(frames[pose],0,0);
+    cel=pose;
+  };
+  // Give even a tap that lands in the short recovery window a tactile
+  // press. Releasing the pointer must never cancel the chime animation.
+  function pressBell() {
+    if (!bell.animate || reduce.matches) return;
+    squeeze?.cancel();
+    squeeze=bell.animate([
+      {transform:"translateY(2px) scale(.89, .83)"},
+      {transform:"translateY(-2px) scale(1.14,1.14)",offset:0.40},
+      {transform:"none"}
+    ],{duration:195,easing:"ease-out"});
+  }
+  window.addEventListener("keydown", e=>{
+    if (!e.repeat && body.dataset.scene==="playing" && (e.code==="Space" || e.code==="KeyE")) pressBell();
+  }, {capture:true});
+  const share = document.getElementById("share");
+  const copy = document.getElementById("copy");
+  const save = document.getElementById("save");
+  const notice = document.getElementById("share-status");
+  const manual = document.getElementById("manual-copy");
+  const panel = document.getElementById("manual-panel");
+  function dismissCopy() {
+    panel.hidden = true;
+    notice.textContent = "";
+  }
+  let touch = matchMedia("(pointer: coarse)").matches || (navigator.maxTouchPoints > 0 && !matchMedia("(hover: hover)").matches);
+  const surface = document.getElementById("bevy-canvas");
+  // A tap can begin and end between frames. Store its relative canvas
+  // position until the next Rust UI pass, independent of CSS size and DPR.
+  let press = 0;
+  window.oedoPress = () => { const pos = press; press = 0; return pos; };
+  function inputMode(usingTouch) {
+    if (usingTouch === touch) return;
+    touch = usingTouch;
+    body.classList.toggle("touch",touch);
+  }
+  window.addEventListener("keydown", () => inputMode(false), {capture:true});
+  window.addEventListener("pointerdown", event => {
+    if (event.target !== surface && event.target !== strike) return;
+    inputMode(event.pointerType !== "mouse");
+    if (event.target !== surface || !touch) return;
+    const r = surface.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    const norm = f => Math.min(65534,Math.max(0,Math.round(f*65534)));
+    const x = norm((event.clientX-r.left)/r.width);
+    const y = norm((event.clientY-r.top)/r.height);
+    press = 1 + x + y * 65536;
+    wake = true;
+    surface.focus({preventScroll:true});
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  }, {capture:true,passive:false});
+  const bestKey = "oedo-ikki:2026:best";
+  let pointer = null, striker = null, dx = 0, dy = 0;
+  let tap = false, wake = false, best = 0, revive = false;
+  const ticket = document.getElementById("ticket");
+  ticket.onclick = () => { revive = true; ticket.blur(); };
+  window.oedoTicket = count => {
+    ticket.hidden = count === 0;
+    ticket.textContent = "おかわり札 ×" + count + (touch ? "" : "  [R]");
+  };
+  let result = null, card = null;
+  try { best = Math.max(0, Number.parseInt(localStorage.getItem(bestKey), 10) || 0); } catch {}
+  body.classList.toggle("touch", touch);
+
+  function resetPad() {
+    dx = dy = 0;
+    pointer = null;
+    stick.style.transform = "";
+    pad.classList.remove("active");
+  }
+  function release() {
+    striker = null;
+    strike.classList.remove("pressed");
+  }
+  function clear() { resetPad(); release(); press = 0; tap = revive = false; }
+  window.addEventListener("blur", clear);
+  window.addEventListener("resize", clear);
+  document.addEventListener("visibilitychange", clear);
+  function move(event) {
+    if (pointer !== event.pointerId) return;
+    const rect = pad.getBoundingClientRect();
+    const x = event.clientX - rect.left - rect.width / 2;
+    const y = event.clientY - rect.top - rect.height / 2;
+    const length = Math.hypot(x, y);
+    const radius = rect.width * 0.33;
+    const distance = Math.min(radius, length);
+    const mag = Math.max(0, (distance / radius - 0.12) / 0.88);
+    dx = mag * x / (length || 1);
+    dy = -mag * y / (length || 1);
+    stick.style.transform = "translate(" + (distance * x / (length || 1)) +
+      "px," + (distance * y / (length || 1)) + "px)";
+  }
+  pad.addEventListener("pointerdown", event => {
+    if (pointer !== null) return;
+    inputMode(true);
+    pointer = event.pointerId;
+    wake = true;
+    pad.setPointerCapture(pointer);
+    pad.classList.add("active");
+    move(event);
+    event.preventDefault();
+  });
+  pad.addEventListener("pointermove", move);
+  strike.addEventListener("pointerdown", event => {
+    if (striker !== null || event.button !== 0) return;
+    pressBell();
+    striker = event.pointerId;
+    tap = true;
+    strike.setPointerCapture(striker);
+    strike.classList.add("pressed");
+    event.preventDefault();
+  });
+  strike.addEventListener("click", event => { if (event.detail === 0) tap = true; });
+  for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
+    pad.addEventListener(type, e => { if (e.pointerId === pointer) resetPad(); });
+    strike.addEventListener(type, e => { if (e.pointerId === striker) release(); });
+  }
+  stage.addEventListener("contextmenu", e => {
+    if (body.dataset.scene === "playing") e.preventDefault();
+  });
+
+  window.oedoControls = () => {
+    const bits = Math.round(dx * 127 + 127) | (Math.round(dy * 127 + 127) << 8) |
+      ((striker !== null) << 16) | (tap << 17) | (touch << 18) | (wake << 19) | (revive << 20);
+    tap = wake = revive = false;
+    return bits;
+  };
+  window.oedoScreen = scene => {
+    clear();
+    body.dataset.scene = scene;
+    if (scene !== "playing") {
+      echo?.cancel();
+      squeeze?.cancel();
+      if (frames[0]) { paint.putImageData(frames[0],0,0); cel=0; }
+      if (scene === "title" || scene === "result") lastBeat=0;
+    }
+    dismissCopy();
+    if (scene !== "result") { result = card = null; }
+    if (scene === "playing") document.getElementById("bevy-canvas").focus({preventScroll:true});
+  };
+
+  const format = n => n.toLocaleString("ja-JP");
+  const art = {};
+  window.oedoCardFont = bytes => {
+    // Use the very same rounded Japanese font for the PNG as for in-game text.
+    if (!window.FontFace || !document.fonts) return;
+    try {
+      const face = new FontFace("OedoMaru",bytes.slice(),{weight:"900"});
+      face.load().then(font => document.fonts.add(font)).catch(() => {});
+    } catch {}
+  };
+  window.oedoCardArt = (key, rgba, width, height) => {
+    if (art[key] || !width || !height || rgba.length !== width*height*4) return;
+    const a = document.createElement("canvas");
+    a.width=width; a.height=height;
+    a.getContext("2d").putImageData(new ImageData(new Uint8ClampedArray(rgba),width,height),0,0);
+    art[key]=a;
+  };
+  function drawCard(run) {
+    const canvas = document.createElement("canvas");
+    canvas.width = 1200; canvas.height = 630;
+    const ctx = canvas.getContext("2d");
+    ctx.imageSmoothingEnabled = false;
+    function sprite(key,x,y,w,h) {
+      if(art[key]) ctx.drawImage(art[key],x,y,w,h);
+    }
+    function text(str,x,y,size,color,width=1070) {
+      ctx.fillStyle = color;
+      ctx.font = "900 " + size + "px 'OedoMaru','Hiragino Maru Gothic ProN','Yu Gothic','Meiryo',sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(str,x,y,width);
+    }
+    const ink="#492338", crimson="#ae3035", paper="#fff1d0", teal="#20565b";
+    ctx.fillStyle=ink;ctx.fillRect(0,0,1200,630);
+    sprite("sky",0,0,1200,675);
+    ctx.fillStyle=paper;ctx.fillRect(104,38,992,546);
+    sprite("ticket",60,11,1080,606);
+    for(const x of [19,1056])sprite("lantern",x,-11,125,210);
+    text("二〇二六　大晦日",600,80,29,ink);
+    sprite("ribbon",201,88,798,103);
+    text(run.quip,600,146,43,art.ribbon?paper:ink,601);
+    sprite("flower",160,205,45,45); sprite("flower",991,205,45,45);
+    text("煩悩 " + format(run.purified) + "個 退散",600,263,85,crimson,736);
+    const extra = run.purified % 108;
+    const years = run.clears ? "一晩で " + run.clears + " 年分" + (extra ? " と " + extra + "個" : "") + "！" : "あと " + (108-run.purified) + " 打で完全退散！";
+    text(years,600,317,39,teal,666);
+    sprite("farmer",142,270,119,119);
+    sprite("bell",944,265,115,122);
+    text((run.won?"悪代官成敗　":"") + format(run.score) + " 点",600,372,47,ink,667);
+    text("鐘 " + format(run.strikes) + "打　・　" + format(run.kills) + "体撃破　・　最大 " + format(run.combo) + "連撃",600,414,28,ink,751);
+    ctx.fillStyle="#dca778";
+    ctx.fillRect(165,430,870,3);
+    ctx.fillStyle="#fff6de";
+    ctx.fillRect(165,434,870,101);
+    ctx.save();
+    ctx.translate(229,483);
+    ctx.rotate(-0.13);
+    sprite("seal",-44,-44,88,88);
+    text(run.luck,0,11,33,art.seal?paper:crimson,72);
+    ctx.restore();
+    text("初春みくじ 第"+run.number+"番　「"+run.sign+"」",640,464,28,crimson,690);
+    text(run.advice+"　開運の品は"+run.charm,646,496,25,teal,720);
+    text("人助け "+run.deeds+"件　人情運　"+run.humanity,646,527,25,ink,710);
+    text("#大江戸一揆サバイバー　#大晦日2026　　※"+run.note,600,565,23,ink,872);
+    return canvas;
+  }
+  window.oedoRecord = (score, won, kills, combo, strikes, rush, seals, seconds, clears, purified, quip, number, luck, sign, evidence, advice, charm, humanity, deeds, note) => {
+    const previous = best;
+    best = Math.max(best, score);
+    try { localStorage.setItem(bestKey, String(best)); } catch {}
+    const duration = Math.floor(seconds / 60) + "分" + (seconds % 60) + "秒";
+    const years = clears ? "一晩で" + clears + "年分" + (purified%108 ? "と" + purified%108 + "個" : "") + "！" : "";
+    const text = quip + "\n煩悩" + purified + "個退散" + (years ? "、" + years : "！") +
+      " 鐘" + format(strikes) + "打\n" + format(score) + "点・" + format(kills) + "体撃破" +
+      "\n初春みくじ【" + luck + "】" + sign + "\n人情運　" + humanity +
+      "\n※" + note + "\n#大江戸一揆サバイバー #大晦日2026";
+    const url = location.protocol === "https:" && !["localhost","127.0.0.1","[::1]"].includes(location.hostname)
+        ? new URL(".", location.href).href : "";
+    result = {score, won, kills, combo, strikes, rush, seals, duration, text, url, clears, purified, quip, number, luck, sign, evidence, advice, charm, humanity, deeds, note};
+    // Encode once before the first interaction. Waiting for toBlob inside a
+    // share handler can lose the user gesture on mobile browsers, and an
+    // async callback may miss a tap immediately after the result appears.
+    card = drawCard(result).toDataURL("image/png");
+    if (typeof File === "function") {
+      const png = atob(card.slice(card.indexOf(",") + 1));
+      const bytes = new Uint8Array(png.length);
+      for (let i=0; i<png.length; i++) bytes[i] = png.charCodeAt(i);
+      result.image = new File([bytes],"oedo-ikki-" + score + ".png",{type:"image/png"});
+    }
+    return previous;
+  };
+  function textResult() { return result.text + (result.url ? "\n" + result.url : ""); }
+  async function copyResult() {
+    if (!result) return;
+    const current = result;
+    const text = textResult();
+    try {
+      await navigator.clipboard.writeText(text);
+      if (current !== result) return;
+      dismissCopy();
+      notice.textContent = "投稿文をコピーしました";
+    } catch {
+      if (current !== result) return;
+      notice.textContent = "";
+      panel.querySelector("label").textContent = touch ? "投稿文を長押しでコピー" : "投稿文を選択中です";
+      manual.value = text;
+      panel.hidden = false;
+      manual.focus({preventScroll:true});
+      manual.select();
+    }
+  }
+  // Return keyboard focus to the game after a share action, without
+  // disturbing a selected manual fallback or a keyboard user's navigation.
+  const restore = () => {
+    if (panel.hidden && body.dataset.scene === "result") surface.focus({preventScroll:true});
+  };
+  const closeCopy = () => { dismissCopy(); restore(); };
+  document.getElementById("manual-close").onclick = closeCopy;
+  panel.addEventListener("keydown", e => {
+    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closeCopy(); }
+  });
+  copy.onclick = () => copyResult().finally(restore);
+  share.onclick = async () => {
+    if (!result) return;
+    dismissCopy();
+    if (!navigator.share) {
+      // Only on the player's click. No SDK, tracking pixel or network
+      // request on page load. The player edits and submits the post on X.
+      const compose = new URL("https://x.com/intent/tweet");
+      compose.searchParams.set("text", result.text);
+      if (result.url) compose.searchParams.set("url", result.url);
+      window.open(compose.href, "_blank", "noopener,noreferrer");
+      notice.textContent = "画像は保存して添付できます";
+      restore();
+      return;
+    }
+    const data = {title:"大江戸一揆サバイバー！",text:result.text};
+    if (result.url) data.url=result.url;
+    if (result.image && navigator.canShare?.({...data, files:[result.image]})) data.files=[result.image];
+    try { await navigator.share(data); }
+    catch (e) {
+      if (e.name !== "AbortError") await copyResult();
+    } finally { restore(); }
+  };
+  if (!navigator.share) share.textContent = "Xで共有";
+  save.onclick = () => {
+    if (!result || !card) return;
+    dismissCopy();
+    const link = document.createElement("a");
+    link.href = card;
+    link.download = "oedo-ikki-" + result.score + ".png";
+    link.click();
+    restore();
+  };
+})();
+</script>
+  <script>
+    (() => {
+      const loading = document.getElementById("loading");
+      const bell = document.getElementById("loading-spinner").cloneNode(true);
+      bell.setAttribute("xmlns","http://www.w3.org/2000/svg");
+      document.getElementById("app-icon").href = "data:image/svg+xml," + encodeURIComponent(bell.outerHTML);
+      const status = document.getElementById("loading-status");
+      const bar = document.getElementById("progress-bar");
+      const error = document.getElementById("loading-error");
+      const retry = document.getElementById("retry");
+      const canvas = document.getElementById("bevy-canvas");
+      let finished = false, failed = false, pct = 18;
+      retry.onclick = () => location.reload();
+
+      function report(message) {
+        failed = true;
+        loading.classList.remove("hidden");
+        document.getElementById("loading-spinner").style.display = "none";
+        status.textContent = finished ? "描画が中断されました" : "起動を完了できませんでした";
+        error.textContent = message;
+        error.style.display = "block";
+        retry.hidden = false;
+      }
+
+      // winit yields control to the browser via this specific JS exception.
+      for (const type of ["error", "unhandledrejection"]) {
+        window.addEventListener(type, ev => {
+          const msg = String(ev.reason?.message ?? ev.reason ?? ev.message ?? "");
+          if (msg.includes("Using exceptions for control flow, don't mind me")) {
+            ev.preventDefault();
+          } else if (!failed && msg && (!finished || /unreachable|panicked|RuntimeError/.test(msg))) {
+            report(msg);
+          }
+        });
+      }
+
+      const standalone = document.documentElement.hasAttribute("data-standalone");
+      if (location.protocol === "file:" && !standalone) {
+        report("ローカルで遊ぶ場合は play_in_chrome.html を開いてください。");
+        return;
+      }
+      canvas.addEventListener("webglcontextlost", () => {
+        report("WebGL の描画が停止しました。ほかのタブを閉じてから再読み込みしてください。");
+      });
+      let gl;
+      try {
+        // Use the game's own context and the same antialias setting as wgpu-hal.
+        gl = canvas.getContext("webgl2", { antialias: false });
+      } catch (_) {}
+      if (!gl) {
+        report("WebGL2 が使えません。Chrome のグラフィック アクセラレーションを確認してください。");
+        return;
+      }
+      // wgpu-hal 23 resets eight color attachments per pass. WebGL2 may expose
+      // only four or six. Ignore just the impossible null detaches on this canvas.
+      const count = gl.getParameter(gl.MAX_COLOR_ATTACHMENTS);
+      if (count > 0 && count < 8) {
+        const detach = gl.framebufferTexture2D.bind(gl);
+        gl.framebufferTexture2D = (target, slot, texTarget, texture, level) => {
+          if (texture == null && target === gl.DRAW_FRAMEBUFFER &&
+              slot >= gl.COLOR_ATTACHMENT0 + count && slot < gl.COLOR_ATTACHMENT0 + 8) return;
+          detach(target, slot, texTarget, texture, level);
+        };
+      }
+
+      const started = performance.now();
+      const poll = setInterval(() => {
+        if (failed) { clearInterval(poll); return; }
+        if (document.body.dataset.oedoReady === "1" && gl.drawingBufferWidth &&
+            gl.drawingBufferHeight && canvas.clientWidth && canvas.clientHeight && !gl.isContextLost()) {
+          finished = true;
+          clearInterval(poll);
+          bar.style.width = "100%";
+          status.textContent = "いざ、一揆開幕！";
+          requestAnimationFrame(() => requestAnimationFrame(() => {
+            if (!failed) loading.classList.add("hidden");
+          }));
+        } else if (performance.now() - started > 90000 && !document.hidden) {
+          status.textContent = "起動に時間がかかっています。描画の準備を待っています…";
+          retry.hidden = false;
+        } else {
+          pct += Math.max(0, (90 - pct) * 0.065);
+          bar.style.width = pct + "%";
+        }
+      }, 100);
+    })();
+  </script>
+</body>
+</html>
