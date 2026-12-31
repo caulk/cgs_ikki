@@ -10,8 +10,8 @@
   <meta property="og:type" content="website" />
   <title>わちゃわちゃ大江戸一揆サバイバー！〜除夜の鐘・煩悩退散ノ陣〜</title>
   
-<script type="module" nonce="A/Z4NMZfHpSc/Jjhf7WUeA==">
-import init, * as bindings from './oedo-ikki-survivor-a92439d34aa501c.js';
+<script type="module" nonce="vR4HOiiKd//yolkGXT2Q8Q==">
+import init, * as bindings from './oedo-ikki-survivor-b2e41c07642e14a4.js';
 
 async function oedoGameModule(url) {
   if (!globalThis.DecompressionStream || !WebAssembly.compileStreaming) return url;
@@ -24,7 +24,7 @@ async function oedoGameModule(url) {
     const meter = new TransformStream({
       transform(bytes, ctrl) {
         current += bytes.byteLength;
-        const pct = Math.min(100, Math.floor(current * 100 / 6222131));
+        const pct = Math.min(100, Math.floor(current * 100 / 6247444));
         if (pct !== previous && !document.getElementById('loading-error').textContent) {
           progress.textContent = pct === 100 ? '江戸の町を準備中…' : '江戸の町を読み込み中… ' + pct + '％';
           previous = pct;
@@ -41,7 +41,7 @@ async function oedoGameModule(url) {
     return url;
   }
 }
-const wasm = await init({ module_or_path: await oedoGameModule('./oedo-ikki-survivor-a92439d34aa501c_bg.wasm') });
+const wasm = await init({ module_or_path: await oedoGameModule('./oedo-ikki-survivor-b2e41c07642e14a4_bg.wasm') });
 
 
 window.wasmBindings = bindings;
@@ -50,6 +50,7 @@ window.wasmBindings = bindings;
 dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
 
 </script>
+  
   
   
   <link id="app-icon" rel="icon" href="data:," />
@@ -269,7 +270,7 @@ dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
       .eve {height:15vh;}
     }
   </style>
-  <style nonce="cTbaiZCcPZbDlYbaD4s5UQ==">#stage { isolation: isolate; }
+  <style nonce="YHbVnDOne1u7NdueoCPDlw==">#stage { isolation: isolate; }
 #pad, #strike, #share-bar { display: none; position: absolute; z-index: 3; }
 #pad, #strike {
   bottom: max(3%, env(safe-area-inset-bottom, 0px));
@@ -408,7 +409,7 @@ body.touch[data-scene="playing"] #ticket:not([hidden]) {
   #strike.pressed { transform:none; }
 }
 </style>
-<link rel="modulepreload" href="./oedo-ikki-survivor-a92439d34aa501c.js" crossorigin=anonymous integrity="sha384-z/CZ5zUqvp5v4/6+1AfBjV2ZOZWfWGWvR0GBrjy/SHXRDwT30yJ1NoVU3tXz79e5"></head>
+<link rel="modulepreload" href="./oedo-ikki-survivor-b2e41c07642e14a4.js" crossorigin=anonymous integrity="sha384-WGpZt31rR0HfJ0Ws4wGFDrrFRpUGR37ZYOWSx1IKYYaQpqpVm7BXbvW0wVIcPIo4"></head>
 <body>
   <div id="loading" role="status" aria-live="polite">
     <div class="snow" aria-hidden="true"></div>
@@ -462,7 +463,7 @@ body.touch[data-scene="playing"] #ticket:not([hidden]) {
       </div>
     </div>
   </main>
-  <script nonce="V+nqyJgy+mXOY3/RR50F6g==">// Web-only affordances. Never transmit a result without a click in the share bar.
+  <script nonce="wJK1n5Dqa318rNSF4eRMvw==">// Web-only affordances. Never transmit a result without a click in the share bar.
 (() => {
   // Create the single shared audio context synchronously inside the browser's
   // user gesture, including iOS Safari where an animation frame can be too late.
@@ -568,9 +569,16 @@ body.touch[data-scene="playing"] #ticket:not([hidden]) {
     event.preventDefault();
     event.stopImmediatePropagation();
   }, {capture:true,passive:false});
+  const bookKey = "oedo-ikki:2026:ledger";
+  window.oedoReadBook = () => {
+    try { return localStorage.getItem(bookKey) || ""; } catch { return null; }
+  };
+  window.oedoWriteBook = data => {
+    try { localStorage.setItem(bookKey, data); return true; } catch { return false; }
+  };
   const bestKey = "oedo-ikki:2026:best";
   let pointer = null, striker = null, dx = 0, dy = 0;
-  let tap = false, wake = false, best = 0, revive = false;
+  let tap = false, wake = false, revive = false;
   const ticket = document.getElementById("ticket");
   ticket.onclick = () => { revive = true; ticket.blur(); };
   window.oedoTicket = count => {
@@ -578,7 +586,7 @@ body.touch[data-scene="playing"] #ticket:not([hidden]) {
     ticket.textContent = "おかわり札 ×" + count + (touch ? "" : "  [R]");
   };
   let result = null, card = null;
-  try { best = Math.max(0, Number.parseInt(localStorage.getItem(bestKey), 10) || 0); } catch {}
+  const records = new Map();
   body.classList.toggle("touch", touch);
 
   function resetPad() {
@@ -654,7 +662,7 @@ body.touch[data-scene="playing"] #ticket:not([hidden]) {
       if (scene === "title" || scene === "result") lastBeat=0;
     }
     dismissCopy();
-    if (scene !== "result") { result = card = null; }
+    if (scene !== "result" && scene !== "book") { result = card = null; }
     if (scene === "playing") document.getElementById("bevy-canvas").focus({preventScroll:true});
   };
 
@@ -695,7 +703,7 @@ body.touch[data-scene="playing"] #ticket:not([hidden]) {
     ctx.fillStyle=paper;ctx.fillRect(104,38,992,546);
     sprite("ticket",60,11,1080,606);
     for(const x of [19,1056])sprite("lantern",x,-11,125,210);
-    text("二〇二六　大晦日",600,80,29,ink);
+    text("二〇二六 大晦日　｜　"+run.runLabel,600,80,26,ink,796);
     sprite("ribbon",201,88,798,103);
     text(run.quip,600,146,43,art.ribbon?paper:ink,601);
     sprite("flower",160,205,45,45); sprite("flower",991,205,45,45);
@@ -723,19 +731,33 @@ body.touch[data-scene="playing"] #ticket:not([hidden]) {
     text("#大江戸一揆サバイバー　#大晦日2026　　※"+run.note,600,565,23,ink,872);
     return canvas;
   }
-  window.oedoRecord = (score, won, kills, combo, strikes, rush, seals, seconds, clears, purified, quip, number, luck, sign, evidence, advice, charm, humanity, deeds, note) => {
-    const previous = best;
-    best = Math.max(best, score);
-    try { localStorage.setItem(bestKey, String(best)); } catch {}
+  window.oedoRecord = (score, won, kills, combo, strikes, rush, seals, seconds, clears, purified, quip, number, luck, sign, evidence, advice, charm, humanity, deeds, note, runLabel = "大晦日の一揆・素の力", endless = false, gifted = false) => {
+    const key = bestKey + (endless ? ":endless" : "") + (gifted ? ":gifts" : "");
+    let previous = records.get(key) || 0;
+    try { previous = Math.max(previous, Number.parseInt(localStorage.getItem(key), 10) || 0); } catch {}
+    const best = Math.max(previous, score);
+    records.set(key, best);
+    try { localStorage.setItem(key, String(best)); } catch {}
     const duration = Math.floor(seconds / 60) + "分" + (seconds % 60) + "秒";
     const years = clears ? "一晩で" + clears + "年分" + (purified%108 ? "と" + purified%108 + "個" : "") + "！" : "";
-    const text = quip + "\n煩悩" + purified + "個退散" + (years ? "、" + years : "！") +
-      " 鐘" + format(strikes) + "打\n" + format(score) + "点・" + format(kills) + "体撃破" +
-      "\n初春みくじ【" + luck + "】" + sign + "\n人情運　" + humanity +
-      "\n※" + note + "\n#大江戸一揆サバイバー #大晦日2026";
+    const tally = "煩悩" + purified + "個退散" + (years ? "、" + years : "！");
+    const points = format(score) + "点";
+    const fortune = "初春みくじ【" + luck + "】" + sign;
+    const people = "人情運　" + humanity;
+    const tags = "#大江戸一揆サバイバー #大晦日2026";
+    // The generated lines use Japanese and ASCII. Leave 23 units plus one
+    // separator for a URL, even if the player adds the link after copying.
+    const fits = s => s.replace(/[^\x00-\x7f]/gu, "xx").length <= 256;
+    const text = [
+      [quip, tally + " 鐘" + format(strikes) + "打", points + "・" + format(kills) + "体撃破",
+       runLabel + "　" + duration, fortune, people, "※" + note, tags],
+      [quip, tally, points + "　" + duration, runLabel, fortune, people, "※" + note, tags],
+      [quip, tally, points, runLabel, fortune, people, "※" + note, "#大江戸一揆サバイバー"],
+    ].map(lines => lines.join("\n")).find(fits) ||
+      [quip, "煩悩" + purified + "個退散！", points, runLabel, fortune, "※" + note, tags].join("\n");
     const url = location.protocol === "https:" && !["localhost","127.0.0.1","[::1]"].includes(location.hostname)
         ? new URL(".", location.href).href : "";
-    result = {score, won, kills, combo, strikes, rush, seals, duration, text, url, clears, purified, quip, number, luck, sign, evidence, advice, charm, humanity, deeds, note};
+    result = {runLabel, score, won, kills, combo, strikes, rush, seals, duration, text, url, clears, purified, quip, number, luck, sign, evidence, advice, charm, humanity, deeds, note};
     // Encode once before the first interaction. Waiting for toBlob inside a
     // share handler can lose the user gesture on mobile browsers, and an
     // async callback may miss a tap immediately after the result appears.
